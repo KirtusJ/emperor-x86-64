@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.emp binary
+*.emx text eol=lf
+*.emps binary
+*.req binary
+*.stream binary
+*.cmd text eol=crlf
+*.bin binary
+*.efi binary
+*.elf binary
+*.dat binary
+*.vec binary
+*.zip binary
