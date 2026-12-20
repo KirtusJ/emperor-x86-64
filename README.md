@@ -4,17 +4,24 @@ An experimental, machine-first assembly language for small unsigned functions. T
 
 [Byte contract](native/x64/contract.md) · [Binary input](native/x64/README.md) · [Shared words](native/x64/concurrency.md) · [Verification](native/x64/verification.md) · [Design review](review/README.md)
 
+## Current experiment
+
+[C1](native/compact/README.md) checks a private byte profile with short constants, direct result stores and exactly the failure exits referenced in the instructions. [Test cases](examples/README.md) include accepted programs with deliberately wrong behavior. The default private and shared contracts remain available for comparison.
+
+[Timing and code size](bench/README.md) cover two operations. Both saved 15 bytes against earlier Emperor functions. Conventional assembly matched the six-byte copy and beat the eighteen-byte increment by four bytes. The timings show no consistent speed advantage.
+
 ## First check
 
 Build on Windows x64 with LLVM Clang and LLD on PATH. From the repository root run these commands in PowerShell.
 
 ```powershell
 .\native\x64\build.cmd
+.\out\emx.exe --c1 check examples\sum_cap.bin
 .\out\emx.exe check native\x64\examples\credit.bin
 .\out\emx.exe wrap credit native\x64\examples\credit.bin out\credit.obj
 ```
 
-The first command builds the command-line tool from assembly. The next two check a private function and wrap its bytes in a fresh COFF object. They never call the function. Choose a fresh output path on subsequent runs.
+The first command builds the command-line tool from assembly. The remaining commands check a C1 function, check an inherited private function and wrap the latter in a fresh COFF object. They never call the function. Choose a fresh output path on subsequent runs.
 
 ## Scope
 

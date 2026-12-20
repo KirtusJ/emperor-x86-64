@@ -1,0 +1,2 @@
+spans/*.bin binary
+timings.csv text eol=lf

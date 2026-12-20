@@ -12,6 +12,8 @@
 
 # A caller explicitly selects the contract before any input bytes are read.
 .checkByMode:
+    cmp byte ptr [rip+c1Mode], 0
+    jne emx_check_c1
     cmp byte ptr [rip+sharedMode], 0
     jne emx_check_shared
     jmp emx_check
@@ -47,12 +49,27 @@ start:
     lea rcx, [rip+.LsharedName]
     call .Lmatch
     test eax, eax
-    jz .dispatch
+    jz .tryCompact
     dec dword ptr [rip+argc]
     cmp dword ptr [rip+argc], 2
     jb .usage
     add r13, 8
     mov byte ptr [rip+sharedMode], 1
+    jmp .dispatch
+.tryCompact:
+    mov rsi, [r13]
+    lea rcx, [rip+.Lc1Name]
+    call .Lmatch
+    test eax, eax
+    jz .dispatch
+    dec dword ptr [rip+argc]
+    cmp dword ptr [rip+argc], 2
+    jb .usage
+    add r13, 8
+    mov byte ptr [rip+c1Mode], 1
+    command .LcheckName, .checkOnly
+    command .LwrapName, .wrap
+    jmp .usage
 .dispatch:
     command .LhelpName, .help
     command .LcheckName, .checkOnly
@@ -277,8 +294,10 @@ start:
 .LpackName: .asciz "pack"
 .LverifyName: .asciz "verify"
 .LsharedName: .asciz "--shared"
+.Lc1Name: .asciz "--c1"
 .Lguide:
     .ascii "Emperor x86-64    Windows x64 leaf functions\n"
+    .ascii "  emx --c1 check CODE.bin  |  emx --c1 wrap SYMBOL CODE.bin NEW.obj (experimental)\n"
     .ascii "Place --shared immediately after emx to select the atomic word contract.\n"
     .ascii "  emx --raw  SOURCE.emx NEW.bin\n"
     .ascii "  emx object SYMBOL SOURCE.emx NEW.obj\n"
@@ -306,6 +325,7 @@ size: .zero 8
 argc: .zero 4
 transferred: .zero 4
 last: .zero 1
+c1Mode: .zero 1
 sharedMode: .zero 1
 symbol: .zero 8
 outputSize: .zero 4

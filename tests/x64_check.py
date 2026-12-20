@@ -133,13 +133,13 @@ def guarded(check, candidates, minimum):
             raise C.WinError(C.get_last_error())
 
 
-def main(symbol="emx_check", candidates=images, minimum=len(EXITS)):
+def main(symbol="emx_check", candidates=images, minimum=len(EXITS), obj="out/emx-check.obj"):
     from _ctypes import FreeLibrary
     with tempfile.TemporaryDirectory(prefix="emx") as folder:
         path = Path(folder).resolve() / "check.dll"
         subprocess.run([os.environ.get("LLD", "lld.exe"), "-flavor", "link",
                         "/dll", "/noentry", "/nodefaultlib", "/machine:x64",
-                        f"/export:{symbol}", f"/out:{path}", "out/emx-check.obj"],
+                        f"/export:{symbol}", f"/out:{path}", obj],
                        cwd=ROOT, check=True)
         dll = C.WinDLL(str(path))
         try:
