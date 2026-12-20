@@ -43,7 +43,9 @@ def main():
             paths.extend(p for p in folder.rglob("*.md") if "target" not in p.parts)
     n=sum(inspect(p) for p in paths)
     required={"README.md","native/x64/contract.md","native/x64/concurrency.md",
-              "native/x64/library.md","native/x64/verification.md","review/README.md"}
+              "native/x64/library.md","native/x64/verification.md","review/README.md",
+              "native/compact/README.md","review/findings.md","tools/README.md",
+              "examples/README.md","bench/README.md"}
     if not required.issubset({p.relative_to(ROOT).as_posix() for p in paths}):
         raise ValueError("missing core documentation")
     print(len(paths),"Markdown files,",n,"local links")

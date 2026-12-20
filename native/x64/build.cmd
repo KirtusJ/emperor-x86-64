@@ -12,6 +12,7 @@ for %%n in (emx check) do (
   "%CLANG%" -target x86_64-pc-windows-msvc -c native/x64/%%n.s -o out/emx-%%n.obj || exit /b 1
 )
 "%CLANG%" -target x86_64-pc-windows-msvc -c native/compact/check.s -o out/emx-c1.obj || exit /b 1
+"%LLD%" -flavor link /dll /noentry /nodefaultlib /machine:x64 /timestamp:0 /export:emx_check_c1 /out:out/emx-c1.dll out/emx-c1.obj || exit /b 1
 "%LLD%" -flavor link /machine:x64 /entry:start /subsystem:console /nodefaultlib /timestamp:0 /out:out/emx.exe out/emx-emx.obj out/emx-check.obj out/emx-c1.obj out/emx-kernel32.lib out/emx-shell32.lib out/emx-stream.lib || exit /b 1
 out\emx.exe --help || exit /b 1
 exit /b 0

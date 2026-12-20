@@ -4,6 +4,8 @@
 
 The owner directly commissioned this focused adversarial claim review under ACR Core 1.0. The scope is small native integer functions. The procedure covers grounding, a faithful case, challenge selection, construction, checking and release. Contributions from the harnesses are proposals. No vote establishes a result.
 
+[Findings and remaining uncertainties](findings.md) · [Reproduction](../native/x64/verification.md)
+
 ## Questions fixed before construction
 
 1. Can private entries take fewer bytes while preserving the selected status, output and no-write-on-error contract? Compare exact streams with the old grammar and a competent conventional assembler. Include a case with no savings.

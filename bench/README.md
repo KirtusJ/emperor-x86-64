@@ -29,3 +29,19 @@ The runner compares each relocation-free COFF function section against [spans](s
 The recorded machine had an Intel Core i5-10210U running Windows build 10.0.26300. Zig 0.13.0 supplied Clang 18.1.6 targeting x86-64 Windows GNU with `-march=x86_64`. The benchmark pinned one thread to logical CPU 0. Each batch warmed up for 16,384 calls, reset the private output word and timed 1,000,000 indirect calls using QueryPerformanceCounter at 10 MHz. The CSV includes every batch in execution order. Cases rotate and each four-round block reverses the variant order in pairs, placing each variant once in every position.
 
 Each call reads the preceding output as its first input. Copy and increment start at 17. Overflow starts at the unsigned maximum and leaves it unchanged. The driver checks the status sum and final word outside the timer. Times include the loop, indirect call, data access and status accumulation. This single run used predictable branches on one machine with uncontrolled CPU frequency and OS activity. It cannot establish isolated instruction latency, mixed-input performance or a general speed ranking.
+
+## Object size and admission
+
+After the main build, run `python bench/footprint.py` from the repository root with Clang on PATH. The command assembles the six assembly sections with Clang, checks them against the recorded spans and submits all eight spans plus a control to both private checkers. It wraps accepted functions in fresh objects without calling them. A dash denotes rejection.
+
+| Function | Native bytes | Original private COFF | C1 COFF |
+|---|---:|---:|---:|
+| Previous copy | 21 | 103 | – |
+| Candidate, hand or Clang copy | 6 | – | 88 |
+| Previous increment | 33 | 115 | – |
+| Candidate increment | 18 | – | 100 |
+| Hand increment | 14 | – | – |
+| Clang increment | 22 | – | – |
+| [Credit](../native/x64/examples/credit.bin) | 43 | 125 | 125 |
+
+The object wrapper adds 82 bytes in every accepted case. On the LLVM 15.0.1 build the C1 checker contributes an additional 856 bytes of .text in its object. The inherited private and shared checks together occupy 756 bytes in a different object. Both remain linked. The optional standalone checker DLL occupies 2,560 bytes on disk. These numbers measure different artifacts. They cannot be added to infer application size or runtime cost. A conventional assembler emitted every assembly sequence, including both accepted C1 candidates.
